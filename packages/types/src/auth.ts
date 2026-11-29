@@ -99,6 +99,40 @@ export interface PublicUser {
   createdAt: string;
 }
 
+export interface AdminUserDto {
+  id: string;
+  email: string;
+  displayName: string;
+  roles: PlatformRole[];
+  status: 'active' | 'disabled';
+  emailVerified: boolean;
+  createdAt: string;
+}
+export interface AdminUsersPageDto {
+  items: AdminUserDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export interface AuditItemDto {
+  id: string;
+  action: string;
+  outcome: 'success' | 'failure';
+  actorId: string | null;
+  resourceType: string | null;
+  resourceId: string | null;
+  ipAddress: string | null;
+  requestId: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+export interface AuditPageDto {
+  items: AuditItemDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface AuthResponse {
   user: PublicUser;
   /** Send back in the X-CSRF-Token header on state-changing requests. */

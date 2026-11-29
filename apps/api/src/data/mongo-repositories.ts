@@ -44,6 +44,19 @@ const isId = (id: string): boolean =>
 const optionalId = (id: string | null | undefined) =>
   id && isId(id) ? new Types.ObjectId(id) : null;
 
+interface LeanAudit {
+  _id: Types.ObjectId;
+  action: string;
+  outcome: string;
+  actorId?: Types.ObjectId | null;
+  resourceType?: string | null;
+  resourceId?: string | null;
+  requestId?: string | null;
+  ipAddress?: string | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt: Date;
+}
+
 interface LeanUser {
   _id: Types.ObjectId;
   email: string;
@@ -288,6 +301,33 @@ const isDuplicateKey = (err: unknown): boolean => (err as { code?: number } | nu
 export function createMongoRepositories(): Repositories {
   return {
     users: {
+      async list({ search, skip, limit }) {
+        const filter: Record<string, unknown> = { deletedAt: null };
+        if (search) {
+          const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+          filter['$or'] = [{ email: pattern }, { displayName: pattern }];
+        }
+        const [docs, total] = await Promise.all([
+          User.find(filter)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit)
+            .lean<Omit<LeanUser, 'passwordHash'>[]>(),
+          User.countDocuments(filter),
+        ]);
+        return {
+          total,
+          items: docs.map((d) => ({
+            id: d._id.toHexString(),
+            email: d.email,
+            displayName: d.displayName,
+            roles: d.roles as PlatformRole[],
+            status: d.status === 'disabled' ? ('disabled' as const) : ('active' as const),
+            emailVerifiedAt: d.emailVerifiedAt ?? null,
+            createdAt: d.createdAt,
+          })),
+        };
+      },
       async findByEmail(email) {
         const doc = await User.findOne({ email, deletedAt: null })
           .select('+passwordHash')
@@ -408,6 +448,33 @@ export function createMongoRepositories(): Repositories {
     },
 
     audit: {
+      async list({ action, outcome, from, to, skip, limit }) {
+        const filter: Record<string, unknown> = {};
+        if (action) filter['action'] = action;
+        if (outcome) filter['outcome'] = outcome;
+        if (from || to) {
+          filter['createdAt'] = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) };
+        }
+        const [docs, total] = await Promise.all([
+          AuditLog.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean<LeanAudit[]>(),
+          AuditLog.countDocuments(filter),
+        ]);
+        return {
+          total,
+          items: docs.map((d) => ({
+            id: d._id.toHexString(),
+            action: d.action,
+            outcome: d.outcome === 'failure' ? ('failure' as const) : ('success' as const),
+            actorId: d.actorId?.toHexString() ?? null,
+            resourceType: d.resourceType ?? null,
+            resourceId: d.resourceId ?? null,
+            requestId: d.requestId ?? null,
+            ipAddress: d.ipAddress ?? null,
+            metadata: d.metadata ?? null,
+            createdAt: d.createdAt,
+          })),
+        };
+      },
       async insert(entry) {
         await AuditLog.create({
           action: entry.action,

@@ -39,7 +39,23 @@ export interface NewUser {
   passwordHash: string;
   roles: PlatformRole[];
 }
+export interface UserSummary {
+  id: string;
+  email: string;
+  displayName: string;
+  roles: PlatformRole[];
+  status: 'active' | 'disabled';
+  emailVerifiedAt: Date | null;
+  createdAt: Date;
+}
+export interface UserListQuery {
+  search?: string;
+  skip: number;
+  limit: number;
+}
 export interface UserRepository {
+  /** Newest first. Never returns password hashes. */
+  list(query: UserListQuery): Promise<{ items: UserSummary[]; total: number }>;
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
   /** Throws DuplicateEmailError when the email already exists. */
@@ -112,7 +128,29 @@ export interface AuditEntry {
   ipAddress?: string | undefined;
   metadata?: Record<string, unknown>;
 }
+export interface AuditRecord {
+  id: string;
+  action: string;
+  outcome: 'success' | 'failure';
+  actorId: string | null;
+  resourceType: string | null;
+  resourceId: string | null;
+  requestId: string | null;
+  ipAddress: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: Date;
+}
+export interface AuditQuery {
+  action?: AuditEvent;
+  outcome?: 'success' | 'failure';
+  from?: Date;
+  to?: Date;
+  skip: number;
+  limit: number;
+}
 export interface AuditRepository {
+  /** Read-only, newest first. */
+  list(query: AuditQuery): Promise<{ items: AuditRecord[]; total: number }>;
   insert(entry: AuditEntry): Promise<void>;
 }
 

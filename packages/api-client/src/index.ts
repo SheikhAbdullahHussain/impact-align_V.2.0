@@ -16,6 +16,8 @@ import type {
   ContentStatus,
   ContentEntryDto,
   ContentListItemDto,
+  AdminUsersPageDto,
+  AuditPageDto,
   PublicOrganization,
   SdgDto,
   SdgIndicatorDto,
@@ -288,6 +290,37 @@ export const adminContentApi = {
       method: 'PUT',
       body,
     }),
+};
+
+const toQuery = (params: Record<string, string | number | undefined>): string => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+};
+
+/** Staff only: user list and role changes (the server enforces who may change whom). */
+export const adminUsersApi = {
+  list: (params: { search?: string | undefined; page?: number | undefined }) =>
+    apiFetch<AdminUsersPageDto>(`/admin/users${toQuery(params)}`),
+  setRoles: (id: string, roles: string[]) =>
+    apiFetch<{ user: unknown }>(`/users/${encodeURIComponent(id)}/roles`, {
+      method: 'PUT',
+      body: { roles },
+    }),
+};
+
+/** Staff only: read-only audit log. */
+export const adminAuditApi = {
+  list: (params: {
+    action?: string | undefined;
+    outcome?: string | undefined;
+    from?: string | undefined;
+    to?: string | undefined;
+    page?: number | undefined;
+  }) => apiFetch<AuditPageDto>(`/admin/audit${toQuery(params)}`),
 };
 
 export type ContentKindParam = 'faq' | 'section' | 'legal' | 'plans';

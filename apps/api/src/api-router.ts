@@ -14,6 +14,7 @@ import { createReportsRouter } from './reports/reports.router';
 import { createCertificatesRouter } from './certificates/certificates.router';
 import { createVerifyRouter } from './certificates/verify.router';
 import { createAdminContentRouter, createContentRouter } from './content/content.router';
+import { createAdminRouter } from './admin/admin.router';
 
 /** Everything under /api/v1. Order matters: origin → JSON → session → CSRF → routes. */
 export function createApiRouter(env: ApiEnv, services: Services): Router {
@@ -42,6 +43,7 @@ export function createApiRouter(env: ApiEnv, services: Services): Router {
   router.use('/verify', createVerifyRouter(services.certificates));
   router.use('/content', createContentRouter(services.content));
   router.use('/admin/content', createAdminContentRouter(services.content));
+  router.use('/admin', createAdminRouter(services.admin));
 
   return router;
 }

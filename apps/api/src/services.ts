@@ -17,6 +17,7 @@ import { AssessmentsService } from './assessments/assessments.service';
 import { ReportsService } from './reports/reports.service';
 import { CertificatesService } from './certificates/certificates.service';
 import { ContentService } from './content/content.service';
+import { AdminService } from './admin/admin.service';
 import path from 'node:path';
 import { LocalFileStorage, type FileStorage } from './storage/file-storage';
 
@@ -33,6 +34,7 @@ export interface Services {
   reports: ReportsService;
   certificates: CertificatesService;
   content: ContentService;
+  admin: AdminService;
 }
 
 export function authOptionsFromEnv(env: ApiEnv): AuthServiceOptions {
@@ -91,6 +93,7 @@ export function createServices(deps: ServiceDeps): Services {
 
     reports: new ReportsService({ repos: deps.repos }),
     content: new ContentService({ repos: deps.repos, audit }),
+    admin: new AdminService({ repos: deps.repos }),
     certificates: new CertificatesService({
       repos: deps.repos,
       audit,

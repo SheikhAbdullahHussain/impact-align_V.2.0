@@ -2,6 +2,16 @@ import Link from 'next/link';
 
 export const metadata = { title: 'Console' };
 
+const LINKS = [
+  {
+    href: '/console/content',
+    label: 'Website content',
+    text: 'FAQ, section pages, legal pages, membership and subscription.',
+  },
+  { href: '/console/users', label: 'Users', text: 'Accounts and roles.' },
+  { href: '/console/audit', label: 'Audit log', text: 'Security events, read only.' },
+];
+
 export default function ConsolePage() {
   return (
     <section>
@@ -10,17 +20,17 @@ export default function ConsolePage() {
         You are signed in with a platform administrator account.
       </p>
       <ul className="mt-6 space-y-2">
-        <li>
-          <Link
-            href="/console/content"
-            className="font-semibold text-navy-900 underline underline-offset-4"
-          >
-            Website content
-          </Link>{' '}
-          <span className="text-navy-700">
-            FAQ, section pages, legal pages, membership and subscription.
-          </span>
-        </li>
+        {LINKS.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="font-semibold text-navy-900 underline underline-offset-4"
+            >
+              {link.label}
+            </Link>{' '}
+            <span className="text-navy-700">{link.text}</span>
+          </li>
+        ))}
       </ul>
     </section>
   );

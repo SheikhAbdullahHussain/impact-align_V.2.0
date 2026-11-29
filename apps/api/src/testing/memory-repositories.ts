@@ -61,10 +61,32 @@ export function createMemoryRepositories(): MemoryRepositories {
   };
   const user = (id: string) => data.users.find((u) => u.id === id);
   const copy = (u: UserRecord): UserRecord => ({ ...u, roles: [...u.roles] });
+  const auditTimes = new WeakMap<AuditEntry, Date>();
 
   return {
     data,
     users: {
+      async list({ search, skip, limit }) {
+        const q = search?.toLowerCase();
+        const all = data.users
+          .filter(
+            (u) =>
+              !q || u.email.toLowerCase().includes(q) || u.displayName.toLowerCase().includes(q),
+          )
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return {
+          total: all.length,
+          items: all.slice(skip, skip + limit).map((u) => ({
+            id: u.id,
+            email: u.email,
+            displayName: u.displayName,
+            roles: [...u.roles],
+            status: u.status,
+            emailVerifiedAt: u.emailVerifiedAt,
+            createdAt: u.createdAt,
+          })),
+        };
+      },
       async findByEmail(email) {
         const found = data.users.find((u) => u.email === email);
         return found ? copy(found) : null;
@@ -157,8 +179,36 @@ export function createMemoryRepositories(): MemoryRepositories {
       },
     },
     audit: {
+      async list({ action, outcome, from, to, skip, limit }) {
+        const at = (e: AuditEntry) => auditTimes.get(e) ?? new Date(0);
+        const all = data.audit
+          .filter(
+            (e) =>
+              (!action || e.action === action) &&
+              (!outcome || e.outcome === outcome) &&
+              (!from || at(e) >= from) &&
+              (!to || at(e) <= to),
+          )
+          .sort((a, b) => at(b).getTime() - at(a).getTime());
+        return {
+          total: all.length,
+          items: all.slice(skip, skip + limit).map((e) => ({
+            id: String(data.audit.indexOf(e)),
+            action: e.action,
+            outcome: e.outcome,
+            actorId: e.actorId ?? null,
+            resourceType: e.resourceType ?? null,
+            resourceId: e.resourceId ?? null,
+            requestId: e.requestId ?? null,
+            ipAddress: e.ipAddress ?? null,
+            metadata: e.metadata ?? null,
+            createdAt: at(e),
+          })),
+        };
+      },
       async insert(entry) {
         data.audit.push(entry);
+        auditTimes.set(entry, new Date());
       },
     },
     organizations: {

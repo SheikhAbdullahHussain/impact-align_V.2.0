@@ -29,6 +29,14 @@ npm-debug.log*
 # Test files
 o1-typecheck.txt
 o2-typecheck.txt
+o3-typecheck.txt
+o4-typecheck.txt
+o5-typecheck.txt
+o6-typecheck.txt
+o7-typecheck.txt
+o8-typecheck.txt
+o9-typecheck.txt
+o10-typecheck.txt
 dump-9a.txt
 o2-build.txt
 o0-admin-vitest.txt
