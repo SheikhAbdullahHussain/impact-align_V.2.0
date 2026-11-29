@@ -51,7 +51,9 @@ export interface SectionContentDto {
 
 export interface PlanDto {
   name: string;
-  priceText: string;
+  monthly: string;
+  quarterly: string;
+  yearly: string;
   description: string;
   features: string[];
   ctaLabel: string | null;
@@ -85,7 +87,7 @@ export const CONTENT_KEYS: Readonly<
   FAQ: [{ key: 'accreditation', label: 'Accreditation FAQ' }],
   SECTION: [
     { key: 'about', label: 'About' },
-    { key: 'sdgs', label: 'SDGs' },
+    // { key: 'sdgs', label: 'SDGs' },
     { key: 'how-it-works', label: 'How it works' },
     { key: 'platform', label: 'Platform' },
     { key: 'resources', label: 'Resources' },

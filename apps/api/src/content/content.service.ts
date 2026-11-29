@@ -113,7 +113,7 @@ export function parsePlansContent(input: unknown): PlansContentDto {
   const root = obj(input, 'Plans content');
   return {
     title: text(root['title'], 120, 'Title'),
-    intro: text(root['intro'], 1000, 'Intro', true),
+    intro: text(root['intro'] ?? '', 1000, 'Intro', true),
     plans: list(root['plans'], 0, 12, 'Plans').map((raw) => {
       const p = obj(raw, 'A plan');
       const ctaLabel = p['ctaLabel'] ? text(p['ctaLabel'], 60, 'Button label') : null;
@@ -125,8 +125,10 @@ export function parsePlansContent(input: unknown): PlansContentDto {
       }
       return {
         name: text(p['name'], 80, 'Plan name'),
-        priceText: text(p['priceText'], 60, 'Price text', true),
-        description: text(p['description'], 500, 'Plan description', true),
+        monthly: text(p['monthly'] ?? '', 60, 'Monthly price', true),
+        quarterly: text(p['quarterly'] ?? '', 60, 'Quarterly price', true),
+        yearly: text(p['yearly'] ?? '', 60, 'Yearly price', true),
+        description: text(p['description'] ?? '', 500, 'Plan description', true),
         features: list(p['features'] ?? [], 0, 20, 'Features').map((f) =>
           text(f, 200, 'A feature'),
         ),

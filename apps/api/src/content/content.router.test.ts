@@ -41,7 +41,9 @@ const PLANS_DATA = {
   plans: [
     {
       name: 'Individual',
-      priceText: 'Contact us',
+      monthly: 'PKR 1,000',
+      quarterly: 'PKR 2,700',
+      yearly: '70,000',
       description: 'For people.',
       features: ['Community access'],
       ctaLabel: 'Contact',

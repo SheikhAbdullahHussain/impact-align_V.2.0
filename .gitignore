@@ -27,6 +27,8 @@ npm-debug.log*
 *.key
 
 # Test files
+o1-typecheck.txt
 o2-typecheck.txt
 dump-9a.txt
 o2-build.txt
+o0-admin-vitest.txt
