@@ -40,3 +40,6 @@ o10-typecheck.txt
 dump-9a.txt
 o2-build.txt
 o0-admin-vitest.txt
+
+#node js version
+.nvmrc

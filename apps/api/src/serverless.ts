@@ -2,7 +2,7 @@ import type { Express } from 'express';
 import mongoose from 'mongoose';
 import { connectMongo, pingMongo } from '@impactalign/database';
 import type { createApp as CreateApp } from './app';
-import { ConsoleEmailSender, NoopEmailSender } from './auth/email';
+import { createEmailSender } from './auth/email-factory';
 import { createLogger } from './common/logger';
 import { loadEnv } from './config/env';
 import { createMongoRepositories } from './data/mongo-repositories';
@@ -50,8 +50,7 @@ async function build(create: typeof CreateApp): Promise<Express> {
     env,
     logger,
     repos: createMongoRepositories(),
-    email:
-      env.EMAIL_TRANSPORT === 'console' ? new ConsoleEmailSender(logger) : new NoopEmailSender(),
+    email: createEmailSender(env, logger),
   });
 
   return create({ env, logger, healthService, services });

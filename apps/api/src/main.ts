@@ -1,6 +1,6 @@
 import { disconnectMongo, pingMongo } from '@impactalign/database';
 import { createApp } from './app';
-import { ConsoleEmailSender, NoopEmailSender } from './auth/email';
+import { createEmailSender } from './auth/email-factory';
 import { createLogger } from './common/logger';
 import { loadEnv } from './config/env';
 import { createMongoRepositories } from './data/mongo-repositories';
@@ -32,8 +32,7 @@ function main(): void {
     env,
     logger,
     repos: createMongoRepositories(),
-    email:
-      env.EMAIL_TRANSPORT === 'console' ? new ConsoleEmailSender(logger) : new NoopEmailSender(),
+    email: createEmailSender(env, logger),
   });
 
   const app = createApp({ env, logger, healthService, services });
@@ -42,9 +41,9 @@ function main(): void {
   // });
   const port = Number(process.env.PORT) || env.API_PORT;
 
-const server = app.listen(port, env.API_HOST, () => {
-  logger.info({ port, env: env.NODE_ENV }, 'API listening');
-});
+  const server = app.listen(port, env.API_HOST, () => {
+    logger.info({ port, env: env.NODE_ENV }, 'API listening');
+  });
 
   let shuttingDown = false;
   const shutdown = (signal: string): void => {

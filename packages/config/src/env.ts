@@ -32,7 +32,12 @@ export const apiEnvSchema = z
     /** Public web origin used to build links in emails (verify email, reset password). */
     APP_WEB_URL: z.url().default('http://localhost:3000'),
     /** 'console' prints emails (incl. links) to the log — development only. 'disabled' sends nothing. */
-    EMAIL_TRANSPORT: z.enum(['console', 'disabled']).default('console'),
+    EMAIL_TRANSPORT: z.enum(['console', 'disabled', 'brevo']).default('console'),
+    /** Secret. Set only in the hosting provider's environment settings, never in the repository. */
+    EMAIL_API_KEY: z.string().min(10).optional(),
+    /** Sender address; must be verified with the email provider. */
+    EMAIL_FROM: z.email().optional(),
+    EMAIL_FROM_NAME: z.string().min(1).max(80).default('ImpactAlign'),
     SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(1440).default(720),
     SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).max(720).default(168),
     COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
@@ -40,8 +45,8 @@ export const apiEnvSchema = z
     AUTH_LOCKOUT_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
     /** Per-IP limit for credential endpoints (login, register, forgot/reset password). */
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
-        /** Directory for private evidence files (local disk). Use object storage in production. */
-        UPLOAD_DIR: z.string().min(1).default('./storage/uploads'),
+    /** Directory for private evidence files (local disk). Use object storage in production. */
+    UPLOAD_DIR: z.string().min(1).default('./storage/uploads'),
     HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(2_000),
     MONGODB_URI: z
       .string()
@@ -57,6 +62,14 @@ export const apiEnvSchema = z
       }),
   })
   .superRefine((env, ctx) => {
+    if (env.EMAIL_TRANSPORT === 'brevo') {
+      if (!env.EMAIL_API_KEY) {
+        ctx.addIssue({ code: 'custom', path: ['EMAIL_API_KEY'], message: 'required for brevo' });
+      }
+      if (!env.EMAIL_FROM) {
+        ctx.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'required for brevo' });
+      }
+    }
     if (env.NODE_ENV !== 'production') return;
     const addIssue = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message });
