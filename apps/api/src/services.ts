@@ -18,8 +18,9 @@ import { ReportsService } from './reports/reports.service';
 import { CertificatesService } from './certificates/certificates.service';
 import { ContentService } from './content/content.service';
 import { AdminService } from './admin/admin.service';
-import path from 'node:path';
-import { LocalFileStorage, type FileStorage } from './storage/file-storage';
+// import { LocalFileStorage, type FileStorage } from './storage/file-storage';
+import type { FileStorage } from './storage/file-storage';
+import { createFileStorage } from './storage/storage-factory';
 
 export interface Services {
   auth: AuthService;
@@ -73,7 +74,7 @@ export function createServices(deps: ServiceDeps): Services {
     options: authOptionsFromEnv(deps.env),
   });
 
-  const storage = deps.storage ?? new LocalFileStorage(path.resolve(deps.env.UPLOAD_DIR));
+  const storage = deps.storage ?? createFileStorage(deps.env);
 
   return {
     auth,

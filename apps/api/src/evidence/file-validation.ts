@@ -1,4 +1,5 @@
-export const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
+/** Vercel functions refuse request bodies above about 4.5 MB, so stay below that. */
+export const MAX_EVIDENCE_BYTES = 4 * 1024 * 1024;
 
 interface Rule {
   readonly mime: string;
@@ -52,20 +53,24 @@ export function sanitizeFileName(raw: string): string {
   return cleaned;
 }
 
-export type FileCheck =
-  | { ok: true; name: string; mime: string }
-  | { ok: false; reason: string };
+export type FileCheck = { ok: true; name: string; mime: string } | { ok: false; reason: string };
 
 export function checkEvidenceFile(rawName: string, content: Buffer): FileCheck {
   const name = sanitizeFileName(rawName);
   const extension = name.includes('.') ? (name.split('.').pop() ?? '').toLowerCase() : '';
   const rule = RULES[extension];
   if (!rule) {
-    return { ok: false, reason: 'This file type is not allowed. Use PDF, DOCX, XLSX, CSV, PNG or JPG.' };
+    return {
+      ok: false,
+      reason: 'This file type is not allowed. Use PDF, DOCX, XLSX, CSV, PNG or JPG.',
+    };
   }
   if (content.length === 0) return { ok: false, reason: 'The file is empty.' };
   if (content.length > MAX_EVIDENCE_BYTES) {
-    return { ok: false, reason: 'The file is too large (maximum 8 MB).' };
+    return {
+      ok: false,
+      reason: `The file is too large (maximum ${MAX_EVIDENCE_BYTES / (1024 * 1024)} MB).`,
+    };
   }
   if (!rule.matches(content)) {
     return { ok: false, reason: 'The file content does not match its extension.' };

@@ -8,6 +8,7 @@ import { loadEnv } from './config/env';
 import { createMongoRepositories } from './data/mongo-repositories';
 import { HealthService } from './health/health.service';
 import { createRedisClient, pingRedis } from './infrastructure/redis';
+import { setRateLimitRedis } from './common/rate-limit';
 import { createServices } from './services';
 
 let cached: Promise<Express> | undefined;
@@ -35,6 +36,7 @@ async function build(create: typeof CreateApp): Promise<Express> {
   mongoUri = env.MONGODB_URI;
   await connectMongo({ uri: env.MONGODB_URI });
   const redis = createRedisClient(env.REDIS_URL, logger);
+  setRateLimitRedis(redis);
 
   const healthService = new HealthService(
     { pingDatabase: pingMongo, pingRedis: () => pingRedis(redis) },

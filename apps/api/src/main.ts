@@ -7,6 +7,7 @@ import { createMongoRepositories } from './data/mongo-repositories';
 import { HealthService } from './health/health.service';
 import { connectMongoWithRetry } from './infrastructure/mongo';
 import { createRedisClient, pingRedis } from './infrastructure/redis';
+import { setRateLimitRedis } from './common/rate-limit';
 import { createServices } from './services';
 
 const SERVICE_VERSION = process.env['npm_package_version'] ?? '0.1.0';
@@ -17,6 +18,7 @@ function main(): void {
 
   const stopMongoRetry = connectMongoWithRetry(env.MONGODB_URI, logger);
   const redis = createRedisClient(env.REDIS_URL, logger);
+  setRateLimitRedis(redis);
 
   const healthService = new HealthService(
     { pingDatabase: pingMongo, pingRedis: () => pingRedis(redis) },

@@ -10,7 +10,7 @@ import { EDITABLE_PROJECT_STATUSES } from '@impactalign/types';
 import { ReviewFeedback } from './review-feedback';
 
 const ACCEPT = '.pdf,.docx,.xlsx,.csv,.png,.jpg,.jpeg';
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const SDG_NUMBERS = Array.from({ length: 17 }, (_, index) => index + 1);
 
 const formatSize = (bytes: number) =>
@@ -107,7 +107,7 @@ export function EvidenceManager({ projectId }: { readonly projectId: string }) {
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError('The file is too large (maximum 8 MB).');
+      setError('The file is too large (maximum 4 MB).');
       return;
     }
     setUploading(true);
@@ -265,7 +265,7 @@ export function EvidenceManager({ projectId }: { readonly projectId: string }) {
             <h2 className="font-serif text-xl font-bold text-navy-900">Upload evidence</h2>
             <div>
               <label htmlFor="evidence-file" className="block text-sm font-semibold text-navy-900">
-                File (PDF, DOCX, XLSX, CSV, PNG, JPG, up to 8 MB)
+                File (PDF, DOCX, XLSX, CSV, PNG, JPG, up to 4 MB)
               </label>
               <input
                 id="evidence-file"

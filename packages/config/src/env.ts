@@ -47,6 +47,16 @@ export const apiEnvSchema = z
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
     /** Directory for private evidence files (local disk). Use object storage in production. */
     UPLOAD_DIR: z.string().min(1).default('./storage/uploads'),
+    /** 'local' = disk (development and tests). 's3' = S3-compatible object storage (Cloudflare R2, AWS S3). */
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    S3_BUCKET: z.string().min(3).max(63).optional(),
+    /** Use 'auto' for Cloudflare R2. */
+    S3_REGION: z.string().min(1).default('auto'),
+    /** Needed for R2 (https://<account-id>.r2.cloudflarestorage.com); leave empty for AWS S3. */
+    S3_ENDPOINT: z.url().optional(),
+    /** Secrets. Set only in the hosting provider's environment settings, never in the repository. */
+    S3_ACCESS_KEY_ID: z.string().min(8).optional(),
+    S3_SECRET_ACCESS_KEY: z.string().min(16).optional(),
     HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(2_000),
     MONGODB_URI: z
       .string()
@@ -68,6 +78,17 @@ export const apiEnvSchema = z
       }
       if (!env.EMAIL_FROM) {
         ctx.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'required for brevo' });
+      }
+    }
+    if (env.STORAGE_DRIVER === 's3') {
+      for (const name of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const) {
+        if (!env[name]) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [name],
+            message: 'required when STORAGE_DRIVER=s3',
+          });
+        }
       }
     }
     if (env.NODE_ENV !== 'production') return;

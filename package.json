@@ -2,7 +2,7 @@
   "name": "impactalign",
   "version": "0.1.0",
   "private": true,
-  "description": "ImpactAlign SDG \u2014 AI-assisted SDG impact alignment, evidence and accreditation platform (monorepo).",
+  "description": "ImpactAlign SDG — AI-assisted SDG impact alignment, evidence and accreditation platform (monorepo).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22.12.0",
@@ -64,5 +64,8 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.71.1",
     "vitest": "^5.0.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0"
   }
 }
